@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Textile ZLD &amp; CETP Effluent Compliance Log · Open MSME</title>
+<meta name="description" content="A free, single-binary daily effluent register for dye houses in CETP clusters: flow, pH and TDS at every monitoring point against the limits in your own Consent to Operate, with missing days surfaced as the violation they are, append-only hash-chained entries, and late logging marked permanently.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Effluent &amp; ZLD Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles · dyeing and processing · India</p>
+    <h1>Daily effluent and ZLD compliance log for dye houses</h1>
+    <p class="lede">Flow, pH and TDS at every monitoring point, every day, against the limits in your own Consent to Operate. A day with no reading reads as <strong>MISSING</strong> — never as a clean day and never as nought discharge — because on a register kept under a consent, the missing log is itself the violation.</p>
+    <div class="who">
+      <span class="pill">Dyeing and processing houses in CETP clusters</span>
+      <span class="pill reg">Water Act 1974 · Consent to Operate · ZLD conditions · Hazardous Waste authorisation</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+
+    <p>A dye house takes the same readings every day — the flow through the ETP, the pH and TDS at the final outlet, the totaliser on the CETP inlet meter, whatever its consent names — and writes them on a sheet. The sheet is what an inspecting officer asks for. The register this tool keeps is that sheet, with four things a paper sheet cannot do.</p>
+
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Gaps are the headline</h3>
+        <p>A day with no reading is a red row, a red count and a named date in a red banner. The summary counts them. The export gives each one its own line reading MISSING. A gap is never silence.</p>
+      </div>
+      <div class="feat">
+        <h3>Late logging is permanent</h3>
+        <p>The recording time comes from the clock when you press Record. Any entry written after the reading date it asserts is marked <em>logged late</em> on the register and on every export, with the number of days. The mark cannot be removed.</p>
+      </div>
+      <div class="feat">
+        <h3>No verdict on an unchecked figure</h3>
+        <p>Every limit is yours, typed off your own consent with its reference. Until somebody confirms a figure against the document, the tool gives no verdict against it — not compliant, not an excursion.</p>
+      </div>
+      <div class="feat">
+        <h3>Append-only and hash-chained</h3>
+        <p>There is no edit and no delete, in the interface or in the API. Each entry hashes its own content with the hash of the one before it, and verifying names the entry where the chain stops matching.</p>
+      </div>
+    </div>
+
+    <h2>Why a missing day is the whole point</h2>
+
+    <p>Most registers are built so that an empty result reads as "nothing to worry about". This one is built the other way round, because the consequence here runs the other way round. A unit whose daily log has a hole in it has not failed to collect data: it has failed to keep the record its consent requires, and that is the finding that closes a dye house.</p>
+
+    <p>So the tool refuses to let a gap be quiet. It will not infer a reading, it will not carry the previous day forward, and above all it will not read an absent day as nought discharge — a plant that discharged nothing and a plant that nobody measured are different facts and the register keeps them apart. Three shapes are tested explicitly: a gap in the middle of a month, a gap at the start of one, and a month with no readings at all, which comes back as thirty-one violations rather than a quiet month.</p>
+
+    <p>Two kinds of day are <em>not</em> gaps, and both are marked as such rather than hidden: days before the first day you say a monitoring point was logged from, and days still to come.</p>
+
+    <h2>Worked example</h2>
+
+    <p>A unit logs its ETP final outlet. The eleventh and twelfth of December get written up on the fifteenth; the thirteenth and fourteenth are never written up at all. The pH condition in the consent — a maximum of 9.0, condition 3(a) — has been typed in but nobody has read it back against the document yet.</p>
+
+<pre>Daily register · ETP final outlet to CETP · December 2026
+
+ 11 days with NO reading     4 days logged     3 logged late     0 excursions
+
+ 11 days have no reading at all
+ 2026-12-01 · 2026-12-02 · 2026-12-03 · 2026-12-04 · 2026-12-05 · 2026-12-06
+ 2026-12-07 · 2026-12-08 · 2026-12-09 · 2026-12-10 · 2026-12-14
+
+ 2026-12-11  logged   pH 7.20   412.500 m³   2100 mg/L   NO VERDICT — limit unconfirmed
+                      pH 7.20 recorded. A maximum of 9.00 is recorded from Consent to
+                      Operate SPCB/CTO/2026/EXAMPLE, condition 3(a), but that figure is
+                      NOT CONFIRMED against the consent document, so this tool gives no
+                      verdict — neither within limit nor an excursion.
+                      logged late · written 4 day(s) after the reading date
+
+ 2026-12-13  MISSING  NO READING RECORDED FOR THIS DAY</pre>
+
+    <p>Somebody then fetches the consent, checks condition 3(a) and confirms the figure. Only now does the register give a verdict, and the twelfth turns out to have been an excursion all along:</p>
+
+<pre> 2026-12-12  logged   pH 9.40   398.250 m³   2400 mg/L   EXCURSION
+                      EXCURSION: pH 9.40 is outside the maximum 9.00 from Consent to
+                      Operate SPCB/CTO/2026/EXAMPLE, condition 3(a). That limit is
+                      CONFIRMED against the consent document.
+                      logged late · written 3 day(s) after the reading date</pre>
+
+    <p>That sequence is the design in one screen. The tool would rather say nothing than guess a limit, and it says exactly which document and which clause the number it did use came from.</p>
+
+    <h2>Who it's for</h2>
+
+    <p>Dyeing and processing houses in <strong>Tirupur, Pali, Panipat, Surat</strong> and other CETP-member clusters, and standalone units with their own effluent treatment plant. The operators where the person keeping the log is also the person running the plant.</p>
+
+    <h2>The rules it serves — and the numbers it refuses to invent</h2>
+
+    <table class="breakdown">
+      <thead><tr><th>Instrument</th><th>What this tool does with it</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Water (Prevention and Control of Pollution) Act, 1974</strong></td><td>Names it as the Act the consent is issued under. Implements none of its figures.</td></tr>
+        <tr><td><strong>Consent to Operate</strong>, issued by the State Pollution Control Board</td><td>The source of every limit in the tool. Each limit is typed in by the operator, carries the reference of the document it was read off and the condition number, and is <strong>unverified until confirmed</strong>.</td></tr>
+        <tr><td><strong>Zero Liquid Discharge conditions</strong>, as imposed in the unit's own consent or by the CETP agreement</td><td>Recorded the same way, against the relevant monitoring point — RO permeate, reject line, evaporator feed — with the condition number.</td></tr>
+        <tr><td><strong>Hazardous and Other Wastes (Management and Transboundary Movement) Rules, 2016</strong> — the unit's authorisation</td><td>Recorded only so a finding can cite the authorisation it came from and so a lapsed authorisation is visible. The returns themselves are a different tool.</td></tr>
+      </tbody>
+    </table>
+
+    <p><strong>This tool ships no numeric limit, no fee, no validity period and no penalty.</strong> The pH band, the TDS ceiling, the daily flow cap and the ZLD conditions a unit works to are conditions of that unit's own consent. They are set unit by unit, they differ between clusters and boards, they differ between a CETP member and a standalone unit, and they are revised at renewal. There is no national table to copy them from, and the two ways of guessing fail in opposite directions: a generous guess misses a real excursion, which is the failure that gets a unit sealed, and a strict guess floods the register with excursions that are not excursions until nobody reads it any more.</p>
+
+    <h2>The export layout is this tool's own</h2>
+
+    <p class="note">The CSV register this tool produces uses <strong>this tool's own working layout</strong>. It is not a prescribed form, and the tool does not claim it is. We could not source a single published column layout that every State Pollution Control Board and every CETP asks a member unit for; the daily register is normally kept in the format the inspecting officer or the CETP agreement asks for. <strong>Check the columns against what your own board or CETP actually requires before presenting anything from this tool as the unit's register.</strong> The notice is printed on the first line of every export, above the data, so it cannot be separated from it.</p>
+
+    <p>While any limit used is unconfirmed, or any day in the span has no reading, the file is stamped <strong>DRAFT — NOT FOR FILING</strong> in its heading block, with the reasons listed.</p>
+
+    <h2>Consent applications, Form V and the hazardous waste returns</h2>
+
+    <p>They belong to the companion tool, and this one deliberately does not reimplement them. This one is the daily reading log.</p>
+
+    <pre>SPCB consent (CTE/CTO) application and returns helper
+  https://sreenivas-sadhu-prabhakara.github.io/spcb-consent-cte-cto-form/</pre>
+
+    <h2>Install &amp; run</h2>
+
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+
+<pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/textile-zld-cetp-effluent-compliance-log.git
+cd textile-zld-cetp-effluent-compliance-log
+go build -o effluent-log .
+./effluent-log</pre>
+
+    <p>It prints the address to open — <code>http://127.0.0.1:20611</code> by default — and the path of the data file it is using. Both are flags:</p>
+
+<pre>./effluent-log -addr 127.0.0.1:20611 -data /path/to/your-register.json</pre>
+
+    <ol class="steps">
+      <li>Add your monitoring points, with the first day each one is logged from.</li>
+      <li>Record your consent and authorisation references, with the validity printed on them.</li>
+      <li>Type in the conditions from your consent as limits, each with its reference and clause — then confirm each one with the document in front of you.</li>
+      <li>Log the day's readings. Leave a box empty for a parameter you did not measure; it is recorded as not measured, never as nought.</li>
+      <li>Read the register month by month, fix the gaps the only way a gap can be fixed, and export when you need the sheet.</li>
+    </ol>
+
+    <h2>Scope and accuracy</h2>
+
+    <ul>
+      <li><strong>It ships no consented limit, fee, validity period or penalty.</strong> Every figure is yours, carries its source, and gives no verdict until you confirm it.</li>
+      <li><strong>It cannot know whether a reading is true.</strong> It records what you type, records when you typed it, and refuses values that cannot physically be readings — a pH outside the 0 to 14 scale, a negative flow or TDS.</li>
+      <li><strong>It does not make anyone compliant.</strong> It is a register and an arithmetic check against figures you entered. No verdict in it is a finding by any authority.</li>
+      <li><strong>It is not a consent application and not a returns filer.</strong> See the companion tool above.</li>
+      <li><strong>It sends nothing anywhere.</strong> No telemetry, no update check, no portal, no outbound request of any kind. The data file sits where you point it and is readable by the account that owns it.</li>
+      <li><strong>Numbers are exact decimals with their unit, never binary floats.</strong> A pH typed as 7.25 is stored, compared and exported as 7.25.</li>
+    </ul>
+
+    <h2>Open source</h2>
+    <p>MIT licensed, part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> — open-source software for micro and small businesses in India and the Philippines.</p>
+    <p><a href="https://github.com/Sreenivas-Sadhu-Prabhakara/textile-zld-cetp-effluent-compliance-log">Source on GitHub</a></p>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free and open source · MIT</span>
+    <span>Runs on your machine. Nothing is sent anywhere.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

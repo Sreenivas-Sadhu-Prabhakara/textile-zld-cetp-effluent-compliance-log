@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Textile ZLD &amp; CETP Effluent Compliance Log · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Effluent &amp; ZLD Log <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Textiles · dyeing and processing · India</p>
+    <h1>Daily effluent and ZLD compliance log</h1>
+    <p class="lede">Flow, pH and TDS at every monitoring point, every day, against the limits in your own Consent to Operate. A day with no reading reads as <strong>MISSING</strong> — never as a clean day and never as nought discharge — because a missing log is itself the violation.</p>
+    <div class="who">
+      <span class="pill">Dye houses and processing units in CETP clusters</span>
+      <span class="pill reg">Water Act 1974 · Consent to Operate · ZLD conditions</span>
+      <span class="pill">Append-only · hash-chained · runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="point">Monitoring point <span class="hint">each point has its own gaps and its own limits</span></label>
+      <select id="point"></select>
+    </div>
+    <div class="field">
+      <label for="month">Month <span class="hint">the register shows every day of it</span></label>
+      <div class="inp"><input type="month" id="month"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="register" aria-pressed="true">Daily register</button>
+    <button type="button" data-tab="log" aria-pressed="false">Log a reading</button>
+    <button type="button" data-tab="limits" aria-pressed="false">Consented limits</button>
+    <button type="button" data-tab="consents" aria-pressed="false">Consent records</button>
+    <button type="button" data-tab="points" aria-pressed="false">Monitoring points</button>
+    <button type="button" data-tab="integrity" aria-pressed="false">Verify &amp; export</button>
+    <button type="button" data-tab="scope" aria-pressed="false">Scope &amp; accuracy</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── daily register ───────── -->
+  <section class="card panel" id="panel-register">
+    <h2>Daily register</h2>
+    <p class="empty" id="no-points" hidden>No monitoring point has been set up yet. Open <strong>Monitoring points</strong> and add the places you take readings — your ETP final outlet, the CETP inlet chamber, the RO permeate line, whatever your consent names.</p>
+    <div id="register-body" hidden>
+      <div class="counts" id="counts"></div>
+      <div class="gapbox" id="gapbox" hidden>
+        <h3 id="gapbox-head"></h3>
+        <p class="gapdates" id="gapdates"></p>
+        <p class="gapwhy">A day with no reading is not missing data. On a register kept under a Consent to Operate it is the thing that gets a unit sealed. Nothing in this tool will fill one in for you, and a reading written later is marked as logged late.</p>
+      </div>
+      <div class="tablewrap">
+        <table class="breakdown board" id="register-table">
+          <thead>
+            <tr>
+              <th>Day</th><th>Status</th><th class="num">pH</th><th class="num">Flow m³</th>
+              <th class="num">TDS mg/L</th><th>Verdict</th><th>Logged</th><th>Entry</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note" id="blocking" hidden></p>
+      <p class="note">Every excursion is judged only against a limit you have confirmed against your consent document. Until a limit is confirmed the verdict column reads <strong>NO VERDICT</strong> — the tool will not call a reading compliant or non-compliant on a figure nobody has checked. Readings are stored as exact decimals with their unit, never as binary floats.</p>
+    </div>
+  </section>
+
+  <!-- ───────── log a reading ───────── -->
+  <section class="card panel" id="panel-log" hidden>
+    <h2>Log a reading</h2>
+    <p class="hint">The register is append-only. There is no edit and no delete. The recording time is taken from this machine's clock when you press Record, not from anything you type, and an entry written after the day it claims is marked <strong>logged late</strong> on the register and on every export, permanently.</p>
+    <form id="entry-form">
+      <div class="row2">
+        <div class="field">
+          <label for="entry-date">Reading date <span class="hint">the day written on the sheet</span></label>
+          <div class="inp"><input type="date" id="entry-date" required></div>
+        </div>
+        <div class="field">
+          <label for="entry-time">Sample time <span class="hint">optional, as written</span></label>
+          <div class="inp"><input type="text" id="entry-time" placeholder="09:30"></div>
+        </div>
+      </div>
+      <p class="latewarn" id="latewarn" hidden></p>
+      <div class="row3">
+        <div class="field">
+          <label for="entry-ph">pH <span class="hint">unitless, 0–14</span></label>
+          <div class="inp"><input type="text" id="entry-ph" inputmode="decimal" placeholder="7.25"></div>
+        </div>
+        <div class="field">
+          <label for="entry-flow">Flow <span class="hint">m³ for the day</span></label>
+          <div class="inp"><input type="text" id="entry-flow" inputmode="decimal" placeholder="412.500"></div>
+        </div>
+        <div class="field">
+          <label for="entry-tds">TDS <span class="hint">mg/L</span></label>
+          <div class="inp"><input type="text" id="entry-tds" inputmode="decimal" placeholder="2100"></div>
+        </div>
+      </div>
+      <p class="hint">Leave a box empty for a parameter you did not measure that day. An empty box is recorded as not measured — it is never stored as nought.</p>
+      <div class="field">
+        <label for="entry-meter">Flow meter / CETP inlet meter note <span class="hint">totaliser readings, seal numbers, whatever is on the sheet</span></label>
+        <div class="inp"><input type="text" id="entry-meter"></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="entry-operator">Recorded by <span class="hint">the person taking the reading</span></label>
+          <div class="inp"><input type="text" id="entry-operator" required></div>
+        </div>
+        <div class="field">
+          <label for="entry-remark">Remark <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="entry-remark"></div>
+        </div>
+      </div>
+      <details class="assumptions">
+        <summary>This corrects an earlier reading</summary>
+        <div class="row2 correction">
+          <div class="field">
+            <label for="entry-supersedes">Entry number it corrects <span class="hint">from the register's Entry column</span></label>
+            <div class="inp"><input type="number" id="entry-supersedes" min="1" step="1"></div>
+          </div>
+          <div class="field">
+            <label for="entry-reason">Why the earlier reading was wrong <span class="hint">required for a correction</span></label>
+            <div class="inp"><input type="text" id="entry-reason"></div>
+          </div>
+        </div>
+        <p class="hint">A correction is a new entry. The earlier reading stays in the register and in every export, marked superseded, with this reason beside it.</p>
+      </details>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Record this reading</button>
+      </div>
+    </form>
+    <div id="entry-result"></div>
+  </section>
+
+  <!-- ───────── consented limits ───────── -->
+  <section class="card panel" id="panel-limits" hidden>
+    <h2>Consented limits, from your own Consent to Operate</h2>
+    <p class="note"><strong>This tool ships no limits.</strong> The pH band, the TDS ceiling, the daily flow cap and the ZLD conditions a unit works to are conditions of that unit's own consent. They differ by board, by cluster and between a CETP member and a standalone unit, and there is no national table to copy them from. A limit guessed generously misses a real excursion; a limit guessed strictly floods the register with excursions that are not excursions. So you type yours in from the document, with the reference it came off — and until you confirm each one against the paper, the register gives no verdict against it.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="limits-table">
+        <thead>
+          <tr><th>Point</th><th>Parameter</th><th>Bound</th><th class="num">Limit</th><th>Consent reference</th><th>From</th><th>Confirmed</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="limits-empty" hidden>No limits recorded yet. Until there is one, every reading will read "no limit recorded" — which is not a finding that the reading is within consent.</p>
+
+    <h3 class="sub">Add a limit</h3>
+    <form id="limit-form">
+      <div class="row3">
+        <div class="field">
+          <label for="limit-point">Monitoring point</label>
+          <select id="limit-point"></select>
+        </div>
+        <div class="field">
+          <label for="limit-quantity">Parameter</label>
+          <select id="limit-quantity">
+            <option value="ph">pH (unitless)</option>
+            <option value="flow">Flow (m³)</option>
+            <option value="tds">TDS (mg/L)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="limit-bound">Bound</label>
+          <select id="limit-bound">
+            <option value="max">Maximum — must not go above</option>
+            <option value="min">Minimum — must not go below</option>
+          </select>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="limit-value">The figure, exactly as the consent states it</label>
+          <div class="inp"><input type="text" id="limit-value" inputmode="decimal" required></div>
+        </div>
+        <div class="field">
+          <label for="limit-ref">Consent reference <span class="hint">as printed on the document</span></label>
+          <div class="inp"><input type="text" id="limit-ref" required></div>
+        </div>
+        <div class="field">
+          <label for="limit-clause">Condition or clause <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="limit-clause" placeholder="condition 3(a)"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="limit-from">Effective from <span class="hint">optional; blank means as far back as this register goes</span></label>
+          <div class="inp"><input type="date" id="limit-from"></div>
+        </div>
+        <div class="field">
+          <label for="limit-note">The condition in your own words <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="limit-note"></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Add this limit, unconfirmed</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Confirming a limit</h3>
+    <div class="field">
+      <label for="confirm-by">Your name, for the confirmation record <span class="hint">who read the figure back against the consent</span></label>
+      <div class="inp"><input type="text" id="confirm-by"></div>
+    </div>
+    <p class="hint">Confirming means you have the consent document in front of you and this figure matches it. Changing a figure afterwards clears its confirmation: nobody's confirmation carries over to a number they never saw.</p>
+  </section>
+
+  <!-- ───────── consent records ───────── -->
+  <section class="card panel" id="panel-consents" hidden>
+    <h2>Consent and authorisation records</h2>
+    <p class="hint">Only what a finding has to be able to cite, and what tells you your limits have gone out of date. Applying for a consent to establish or to operate, Form V and the periodic hazardous-waste returns are a different job and a different tool — the link is under <strong>Scope &amp; accuracy</strong>.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="consents-table">
+        <thead><tr><th>Reference</th><th>Document</th><th>Authority</th><th>Valid from</th><th>Valid to</th><th>State</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="consents-empty" hidden>No consent records yet.</p>
+    <h3 class="sub">Add or update a record</h3>
+    <form id="consent-form">
+      <div class="row3">
+        <div class="field">
+          <label for="consent-ref">Reference <span class="hint">as printed on the document</span></label>
+          <div class="inp"><input type="text" id="consent-ref" required></div>
+        </div>
+        <div class="field">
+          <label for="consent-kind">Document</label>
+          <select id="consent-kind">
+            <option value="cto">Consent to Operate (Water Act 1974)</option>
+            <option value="hazwaste">Hazardous waste authorisation</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="consent-authority">Issuing authority</label>
+          <div class="inp"><input type="text" id="consent-authority"></div>
+        </div>
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label for="consent-from">Valid from</label>
+          <div class="inp"><input type="date" id="consent-from"></div>
+        </div>
+        <div class="field">
+          <label for="consent-to">Valid to <span class="hint">as printed; this tool invents no validity period</span></label>
+          <div class="inp"><input type="date" id="consent-to"></div>
+        </div>
+        <div class="field">
+          <label for="consent-note">Note <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="consent-note"></div>
+        </div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save this record</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── monitoring points ───────── -->
+  <section class="card panel" id="panel-points" hidden>
+    <h2>Monitoring points</h2>
+    <p class="hint">The places a reading is taken, named the way an inspector would name them. The first logged day matters: days before it are reported as not required rather than as gaps, so setting up a point today does not invent two years of violations.</p>
+    <div class="tablewrap">
+      <table class="breakdown board" id="points-table">
+        <thead><tr><th>Identifier</th><th>Name</th><th>Logged from</th><th>Logged to</th><th>Parameters expected</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3 class="sub">Add or update a point</h3>
+    <form id="point-form">
+      <div class="row3">
+        <div class="field">
+          <label for="point-id">Short identifier <span class="hint">no spaces, e.g. etp-outlet</span></label>
+          <div class="inp"><input type="text" id="point-id" required></div>
+        </div>
+        <div class="field">
+          <label for="point-label">Name</label>
+          <div class="inp"><input type="text" id="point-label" placeholder="ETP final outlet to CETP" required></div>
+        </div>
+        <div class="field">
+          <label for="point-note">Note <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="point-note"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="point-from">First day a reading is required here</label>
+          <div class="inp"><input type="date" id="point-from"></div>
+        </div>
+        <div class="field">
+          <label for="point-to">Last day, if the point is out of service <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="point-to"></div>
+        </div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="req-ph" checked> pH is expected here every day</label>
+        <label><input type="checkbox" id="req-flow" checked> Flow is expected here every day</label>
+        <label><input type="checkbox" id="req-tds" checked> TDS is expected here every day</label>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save this point</button></div>
+    </form>
+
+    <h3 class="sub">The unit this register belongs to</h3>
+    <p class="hint">Printed in the heading block of every export so a sheet handed over is identifiable. It stays on this machine.</p>
+    <form id="unit-form">
+      <div class="row3">
+        <div class="field"><label for="unit-name">Unit name</label><div class="inp"><input type="text" id="unit-name"></div></div>
+        <div class="field"><label for="unit-cluster">Cluster</label><div class="inp"><input type="text" id="unit-cluster" placeholder="Tirupur"></div></div>
+        <div class="field"><label for="unit-cetp">CETP</label><div class="inp"><input type="text" id="unit-cetp"></div></div>
+      </div>
+      <div class="row3">
+        <div class="field"><label for="unit-board">Pollution control board</label><div class="inp"><input type="text" id="unit-board"></div></div>
+        <div class="field"><label for="unit-address">Address</label><div class="inp"><input type="text" id="unit-address"></div></div>
+        <div class="field"><label for="unit-note">Note</label><div class="inp"><input type="text" id="unit-note"></div></div>
+      </div>
+      <div class="btnrow"><button class="btn primary" type="submit">Save</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── verify and export ───────── -->
+  <section class="card panel" id="panel-integrity" hidden>
+    <h2>Verify the chain</h2>
+    <p class="hint">Every entry hashes its own content together with the hash of the entry before it, under the canonical form named on the entry. Verifying re-walks the chain and names the entry where it stops matching. An entry written under a canonical form this build does not know is reported as one it <em>cannot verify</em> — never as a broken chain.</p>
+    <div class="btnrow"><button class="btn primary" type="button" id="verify-btn">Verify the register</button></div>
+    <div id="verify-result"></div>
+
+    <h3 class="sub">Export the register</h3>
+    <p class="note" id="layout-notice"></p>
+    <div class="row2">
+      <div class="field">
+        <label for="export-from">From</label>
+        <div class="inp"><input type="date" id="export-from"></div>
+      </div>
+      <div class="field">
+        <label for="export-to">To</label>
+        <div class="inp"><input type="date" id="export-to"></div>
+      </div>
+    </div>
+    <div class="btnrow"><a class="btn primary" id="export-link" href="#" download>Download the register as CSV</a></div>
+    <p class="hint">Days with no reading come out as their own lines reading MISSING. Late entries are marked on every line. Corrected readings stay in the file. While any limit is unconfirmed, or any day in the span has no reading, the file is stamped <strong>DRAFT — NOT FOR FILING</strong> in its heading block.</p>
+    <h4 class="sub">The columns</h4>
+    <p class="cols-list" id="export-columns"></p>
+  </section>
+
+  <!-- ───────── scope ───────── -->
+  <section class="card panel" id="panel-scope" hidden>
+    <h2>Scope &amp; accuracy</h2>
+    <div class="prose">
+      <h3>What this tool does not do</h3>
+      <ul>
+        <li><strong>It ships no consented limit, fee, validity period or penalty.</strong> Every figure comes from your own consent document, carries its reference, and gives no verdict until you confirm it.</li>
+        <li><strong>The export layout is this tool's own.</strong> It is not a prescribed form. Check it against what your board or CETP actually asks for before presenting it as the unit's register.</li>
+        <li><strong>It cannot know whether a reading is true.</strong> It records what you type, marks when you typed it, and refuses values that cannot physically be readings.</li>
+        <li><strong>It does not make anyone compliant.</strong> It is a register and an arithmetic check against figures you entered.</li>
+        <li><strong>It sends nothing anywhere.</strong> No telemetry, no update check, no portal. The data file is readable by the account that owns it and nobody else.</li>
+      </ul>
+      <h3>Consent applications and the periodic returns</h3>
+      <p>Applying for a consent to establish or to operate, and the periodic returns under the hazardous waste rules, belong to the companion tool. This one is the daily reading log.</p>
+      <p><a id="sibling-link" href="#" rel="noreferrer">SPCB consent (CTE/CTO) application and returns helper</a></p>
+      <h3>The rules this register serves</h3>
+      <div id="rules"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free and open source · MIT</span>
+    <span>Runs on your machine. Nothing is sent anywhere.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

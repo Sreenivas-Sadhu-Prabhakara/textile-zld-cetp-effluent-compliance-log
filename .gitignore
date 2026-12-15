@@ -1,0 +1,20 @@
+# the built binary
+/effluent-log
+/effluent-log.exe
+/textile-zld-cetp-effluent-compliance-log
+/textile-zld-cetp-effluent-compliance-log.exe
+
+# the register — this is a unit's own compliance record, never commit it
+*-data.json
+*-data.json.tmp-*
+effluent-register-*.csv
+
+# scratch space for local runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

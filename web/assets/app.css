@@ -1,0 +1,127 @@
+/* Textile ZLD & CETP effluent compliance log — the few components the shared
+   kit does not carry. Gaps are the loudest thing on the page, by design: in
+   this register a day with no reading is the violation, so it gets the red
+   count, the red banner and the red row, and nothing else does. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel h4.sub { margin: 20px 0 6px; font-size: .88rem; color: var(--ink-2); }
+.panel > p.hint, .panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="warn"] { border-left: 3px solid var(--warn); color: var(--warn); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+.siteline { display: grid; grid-template-columns: 1fr 200px; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.correction { margin-top: 12px; }
+
+/* counts strip — the gap count is the big one */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 110px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.gap { flex-basis: 170px; border-left: 3px solid var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line));
+  background: color-mix(in srgb, var(--bad) 9%, var(--surface)); }
+.counts .c.gap .n { font-size: 2.1rem; color: var(--bad); }
+.counts .c.gap.clear { border-left-color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, var(--line));
+  background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.counts .c.gap.clear .n { color: var(--ok); }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+
+/* the gap banner */
+.gapbox { border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line)); border-left: 4px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface)); border-radius: var(--radius);
+  padding: 14px 16px; margin: 0 0 16px; }
+.gapbox h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--bad); }
+.gapbox .gapdates { margin: 0 0 8px; font-family: var(--mono); font-size: .82rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.gapbox .gapwhy { margin: 0; font-size: .85rem; color: var(--ink-2); }
+
+/* traffic-light chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); font-weight: 700; }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+.chip.grey::before { background: var(--line-2); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { min-width: 780px; }
+table.board td.mono, table.board td.num { font-family: var(--mono); font-size: .82rem; }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.board td.acts { white-space: nowrap; text-align: right; }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+table.board tr.missing td { background: color-mix(in srgb, var(--bad) 11%, transparent); }
+table.board tr.missing td.day { font-weight: 700; }
+table.board tr.notreq td { color: var(--ink-3); }
+table.board tr.excursion td.verdict { color: var(--bad); font-weight: 700; }
+table.board td.day { font-family: var(--mono); font-size: .82rem; white-space: nowrap; }
+table.board td.gapcell { color: var(--bad); font-weight: 700; font-size: .84rem; }
+
+/* findings under a row */
+.findings { list-style: none; padding: 0; margin: 0; }
+.findings li { font-size: .78rem; color: var(--ink-2); padding: 3px 0; }
+.findings li.bad { color: var(--bad); }
+.findings li.warn { color: var(--warn); }
+
+.latewarn { font-size: .85rem; border-radius: 8px; padding: 10px 13px; margin: 0 0 14px;
+  border: 1px solid var(--line); border-left: 3px solid var(--warn); background: var(--surface-2); color: var(--warn); }
+
+.verdictbox { border-radius: var(--radius); border: 1px solid var(--line); padding: 16px 18px; margin: 16px 0 0;
+  background: var(--surface-2); }
+.verdictbox.bad { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.verdictbox.ok { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.verdictbox .k { font-size: .74rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.verdictbox .v { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 6px; }
+.verdictbox.bad .v { color: var(--bad); }
+.verdictbox.ok .v { color: var(--ok); }
+.verdictbox p { margin: 4px 0 0; font-size: .87rem; color: var(--ink-2); }
+.verdictbox code { font-family: var(--mono); font-size: .8rem; overflow-wrap: anywhere; }
+
+.toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 0 0 14px; }
+.toggles label { display: flex; gap: 9px; align-items: baseline; font-size: .87rem; color: var(--ink-2);
+  border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; background: var(--surface-2); cursor: pointer; }
+
+.cols-list { font-family: var(--mono); font-size: .78rem; color: var(--ink-3); overflow-wrap: anywhere; }
+#rules dl { margin: 0; }
+#rules dt { font-size: .88rem; font-weight: 700; color: var(--ink); margin-top: 12px; }
+#rules dd { margin: 3px 0 0; font-size: .85rem; color: var(--ink-2); }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+
+@media (max-width: 620px) {
+  .row2, .row3, .siteline { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  .counts .c.gap { flex-basis: 100%; }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, .toggles, form { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .hero .lede, .hero .who { display: none; }
+  .panel p.hint { display: none; }
+}
