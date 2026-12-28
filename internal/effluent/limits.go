@@ -41,8 +41,8 @@ const (
 
 // CTOUntilCancelledFrom is the day a Consent to Operate began to stay valid
 // until it is cancelled, with no renewal: the consent guidelines under the
-// Water Act 1974 and Air Act 1981, as amended by G.S.R. 63(E) of 23 January
-// 2026, in force 27 January 2026 —
+// Water Act 1974, as amended by G.S.R. 63(E) of 23 January 2026, in force 27
+// January 2026 —
 // https://dste.py.gov.in/ppcc/pdf/Notification/Water%20Pollution%20(Grant,%20Refusal%2023.01.2026.pdf
 // A printed end date that ran out before this day was a lapse under the rule
 // then in force. One on or after it is not: the limits stay binding until the
@@ -218,7 +218,7 @@ func (c Consent) KindLabel() string {
 // Consent to Operate whose printed date was still running on 27 January 2026
 // is never lapsed: see DatePassedOn.
 func (c Consent) LapsedOn(on Date) bool {
-	if c.ValidTo.Zero() || c.underUntilCancelledRule() {
+	if c.ValidTo.Zero() || c.UnderUntilCancelledRule() {
 		return false
 	}
 	return on.After(c.ValidTo)
@@ -228,9 +228,11 @@ func (c Consent) LapsedOn(on Date) bool {
 // after 27 January 2026, had gone by on the given day. Its limits still apply
 // until the Board amends or cancels it.
 func (c Consent) DatePassedOn(on Date) bool {
-	return c.underUntilCancelledRule() && on.After(c.ValidTo)
+	return c.UnderUntilCancelledRule() && on.After(c.ValidTo)
 }
 
-func (c Consent) underUntilCancelledRule() bool {
+// UnderUntilCancelledRule is a Consent to Operate whose printed end date falls
+// on or after 27 January 2026: that date is not an expiry to count down to.
+func (c Consent) UnderUntilCancelledRule() bool {
 	return c.Kind == ConsentCTO && !c.ValidTo.Zero() && !c.ValidTo.Before(CTOUntilCancelledFrom)
 }

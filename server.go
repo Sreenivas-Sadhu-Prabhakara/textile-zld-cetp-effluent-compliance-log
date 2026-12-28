@@ -100,8 +100,11 @@ type consentInfo struct {
 	// DatePassed: a Consent to Operate's printed date, on or after 27 January
 	// 2026, has gone by; its limits still apply until amended or cancelled.
 	DatePassed bool `json:"datePassed"`
-	DaysLeft   int  `json:"daysLeft"`
-	HasExpiry  bool `json:"hasExpiry"`
+	// PrintedUnderNewRule: a Consent to Operate printing an end date on or
+	// after 27 January 2026, so the days left are not a countdown to a lapse.
+	PrintedUnderNewRule bool `json:"printedUnderNewRule"`
+	DaysLeft            int  `json:"daysLeft"`
+	HasExpiry           bool `json:"hasExpiry"`
 }
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
@@ -132,7 +135,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		out.Unconfirmed = append(out.Unconfirmed, register.UnconfirmedLimits()...)
 		out.Entries = len(register.Entries)
 		for _, c := range register.Consents {
-			info := consentInfo{Consent: c, KindLabel: c.KindLabel(), Lapsed: c.LapsedOn(today), DatePassed: c.DatePassedOn(today), HasExpiry: !c.ValidTo.Zero()}
+			info := consentInfo{Consent: c, KindLabel: c.KindLabel(), Lapsed: c.LapsedOn(today), DatePassed: c.DatePassedOn(today), PrintedUnderNewRule: c.UnderUntilCancelledRule(), HasExpiry: !c.ValidTo.Zero()}
 			if info.HasExpiry {
 				info.DaysLeft = c.ValidTo.DaysSince(today)
 			}

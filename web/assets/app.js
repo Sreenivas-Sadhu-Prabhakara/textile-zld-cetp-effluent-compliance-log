@@ -460,6 +460,9 @@
       } else if (consent.lapsed) {
         stateCell.appendChild(chip("LAPSED", "red"));
         stateCell.appendChild(node("span", "sub2", "the limits read off it may no longer be the ones that apply"));
+      } else if (consent.printedUnderNewRule) {
+        stateCell.appendChild(chip(consent.daysLeft + " day(s) to printed date", consent.daysLeft <= 30 ? "amber" : "green"));
+        stateCell.appendChild(node("span", "sub2", "since 27 January 2026 a Consent to Operate stays valid until cancelled and is not renewed; ask your Board whether yours needs anything before that date"));
       } else {
         stateCell.appendChild(chip(consent.daysLeft + " day(s) left", consent.daysLeft <= 30 ? "amber" : "green"));
       }

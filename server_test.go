@@ -362,3 +362,23 @@ func TestConfigurationRoutesValidate(t *testing.T) {
 		t.Errorf("a confirmation with nobody's name on it was accepted: %d", rec.Code)
 	}
 }
+
+// A CTO printing a date still to come under the 2026 rule is flagged, so the
+// interface does not count it down as an expiry; a hazardous waste
+// authorisation and a date that ran out before 27 January 2026 are not.
+func TestAPrintedDateUnderTheNewRuleIsNotACountdownToALapse(t *testing.T) {
+	s := newTestServer(t)
+	mustDo(t, s, "PUT", "/api/consent", `{"reference":"CTO/NEW","kind":"cto","validFrom":"2022-02-01","validTo":"2027-01-31"}`)
+	mustDo(t, s, "PUT", "/api/consent", `{"reference":"CTO/OLD","kind":"cto","validFrom":"2020-12-01","validTo":"2026-01-26"}`)
+	mustDo(t, s, "PUT", "/api/consent", `{"reference":"HW/1","kind":"hazwaste","validFrom":"2022-02-01","validTo":"2027-01-31"}`)
+	state := decode[stateResponse](t, mustDo(t, s, "GET", "/api/state", ""))
+	want := map[string]bool{"CTO/NEW": true, "CTO/OLD": false, "HW/1": false}
+	for _, c := range state.Consents {
+		if c.PrintedUnderNewRule != want[c.Reference] {
+			t.Errorf("%s: printedUnderNewRule = %v", c.Reference, c.PrintedUnderNewRule)
+		}
+		if c.Reference == "CTO/NEW" && (c.Lapsed || c.DatePassed || c.DaysLeft != 52) {
+			t.Errorf("CTO/NEW: lapsed %v, date passed %v, days left %d", c.Lapsed, c.DatePassed, c.DaysLeft)
+		}
+	}
+}
