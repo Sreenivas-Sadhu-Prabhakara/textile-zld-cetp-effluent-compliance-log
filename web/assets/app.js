@@ -447,10 +447,16 @@
       cell(tr, null, consent.kindLabel);
       cell(tr, null, consent.authority || "—");
       cell(tr, "mono", consent.validFrom || "—");
-      cell(tr, "mono", consent.validTo || "not recorded");
+      cell(tr, "mono", consent.untilCancelled ? "until cancelled" : (consent.validTo || "not recorded"));
       var stateCell = cell(tr, null, "");
-      if (!consent.hasExpiry) {
+      if (consent.untilCancelled) {
+        stateCell.appendChild(chip("until cancelled", "green"));
+        stateCell.appendChild(node("span", "sub2", "its limits apply until the Board amends or cancels it"));
+      } else if (!consent.hasExpiry) {
         stateCell.appendChild(chip("no expiry recorded", "grey"));
+      } else if (consent.datePassed) {
+        stateCell.appendChild(chip("printed date passed", "amber"));
+        stateCell.appendChild(node("span", "sub2", "not lapsed: since 27 January 2026 a Consent to Operate stays valid until cancelled, so its limits still apply. Confirm with the Board."));
       } else if (consent.lapsed) {
         stateCell.appendChild(chip("LAPSED", "red"));
         stateCell.appendChild(node("span", "sub2", "the limits read off it may no longer be the ones that apply"));
@@ -479,6 +485,7 @@
       authority: value("consent-authority"),
       validFrom: el("consent-from").value,
       validTo: el("consent-to").value,
+      untilCancelled: el("consent-until-cancelled").checked,
       note: value("consent-note")
     };
     api("PUT", "/api/consent", body).then(function (payload) {

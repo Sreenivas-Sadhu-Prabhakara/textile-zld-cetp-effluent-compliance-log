@@ -10,7 +10,7 @@ package effluent
 // Consent to Operate. They are set unit by unit by the State Pollution Control
 // Board, they differ between Tirupur, Pali, Panipat and Surat, they differ
 // between a CETP member and a standalone unit, and they are revised when the
-// consent is renewed. There is no national table to copy them from.
+// Board amends the consent. There is no national table to copy them from.
 //
 // A limit guessed on the generous side misses a real excursion — the failure
 // that gets a unit sealed. A limit guessed on the strict side floods the
@@ -38,6 +38,21 @@ const (
 	ConsentCTO      = "cto"
 	ConsentHazWaste = "hazwaste"
 )
+
+// CTOUntilCancelledFrom is the day a Consent to Operate began to stay valid
+// until it is cancelled, with no renewal: the consent guidelines under the
+// Water Act 1974 and Air Act 1981, as amended by G.S.R. 63(E) of 23 January
+// 2026, in force 27 January 2026 —
+// https://dste.py.gov.in/ppcc/pdf/Notification/Water%20Pollution%20(Grant,%20Refusal%2023.01.2026.pdf
+// A printed end date that ran out before this day was a lapse under the rule
+// then in force. One on or after it is not: the limits stay binding until the
+// Board amends or cancels the consent. The notification has no transitional
+// clause for such dates, so the tool says to confirm with the Board.
+// A hazardous waste authorisation still has a term and still lapses.
+var CTOUntilCancelledFrom = NewDate(2026, 1, 27)
+
+// CTORuleSource is the citation printed beside every until-cancelled line.
+const CTORuleSource = "consent guidelines as amended by G.S.R. 63(E) of 23 January 2026, in force 27 January 2026"
 
 // Bound is which side of a limit a reading must stay on.
 type Bound string
@@ -159,7 +174,10 @@ type Consent struct {
 	Authority string `json:"authority"`
 	ValidFrom Date   `json:"validFrom"`
 	ValidTo   Date   `json:"validTo"`
-	Note      string `json:"note"`
+	// UntilCancelled is set for a Consent to Operate that prints no end date
+	// because it stays valid until cancelled (see CTOUntilCancelledFrom).
+	UntilCancelled bool   `json:"untilCancelled"`
+	Note           string `json:"note"`
 }
 
 // Validate checks the consent record is usable.
@@ -173,6 +191,12 @@ func (c *Consent) Validate() error {
 	}
 	if c.Kind != ConsentCTO && c.Kind != ConsentHazWaste {
 		return fmt.Errorf("a consent record is either a Consent to Operate or a hazardous waste authorisation")
+	}
+	if c.UntilCancelled && c.Kind != ConsentCTO {
+		return fmt.Errorf("only a Consent to Operate is valid until cancelled; a hazardous waste authorisation has a term — enter its valid-to date")
+	}
+	if c.UntilCancelled && !c.ValidTo.Zero() {
+		return fmt.Errorf("a consent valid until cancelled has no valid-to date; clear one or the other")
 	}
 	if !c.ValidFrom.Zero() && !c.ValidTo.Zero() && c.ValidTo.Before(c.ValidFrom) {
 		return fmt.Errorf("the consent cannot run out (%s) before it starts (%s)", c.ValidTo, c.ValidFrom)
@@ -190,10 +214,23 @@ func (c Consent) KindLabel() string {
 
 // LapsedOn reports whether the document had run out on a given day. A record
 // with no validity date recorded is never reported as lapsed — the tool does
-// not invent a validity period, and says so where the date is missing.
+// not invent a validity period, and says so where the date is missing. A
+// Consent to Operate whose printed date was still running on 27 January 2026
+// is never lapsed: see DatePassedOn.
 func (c Consent) LapsedOn(on Date) bool {
-	if c.ValidTo.Zero() {
+	if c.ValidTo.Zero() || c.underUntilCancelledRule() {
 		return false
 	}
 	return on.After(c.ValidTo)
+}
+
+// DatePassedOn reports a Consent to Operate whose printed end date, on or
+// after 27 January 2026, had gone by on the given day. Its limits still apply
+// until the Board amends or cancels it.
+func (c Consent) DatePassedOn(on Date) bool {
+	return c.underUntilCancelledRule() && on.After(c.ValidTo)
+}
+
+func (c Consent) underUntilCancelledRule() bool {
+	return c.Kind == ConsentCTO && !c.ValidTo.Zero() && !c.ValidTo.Before(CTOUntilCancelledFrom)
 }

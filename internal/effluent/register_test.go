@@ -561,7 +561,7 @@ func TestLimitValidation(t *testing.T) {
 
 func TestConsentRecordsAndLapsing(t *testing.T) {
 	r := New()
-	if err := r.PutConsent(Consent{Reference: "TNPCB/CTO/2026/0001", Kind: ConsentCTO, ValidFrom: MustParseDate("2026-04-01"), ValidTo: MustParseDate("2026-12-05")}); err != nil {
+	if err := r.PutConsent(Consent{Reference: "TNPCB/HW/2026/0001", Kind: ConsentHazWaste, ValidFrom: MustParseDate("2026-04-01"), ValidTo: MustParseDate("2026-12-05")}); err != nil {
 		t.Fatal(err)
 	}
 	c := r.Consents[0]
@@ -582,10 +582,19 @@ func TestConsentRecordsAndLapsing(t *testing.T) {
 		{Reference: "", Kind: ConsentCTO},
 		{Reference: "X", Kind: "licence"},
 		{Reference: "X", Kind: ConsentCTO, ValidFrom: MustParseDate("2026-12-01"), ValidTo: MustParseDate("2026-11-01")},
+		{Reference: "X", Kind: ConsentHazWaste, UntilCancelled: true},
+		{Reference: "X", Kind: ConsentCTO, UntilCancelled: true, ValidTo: MustParseDate("2030-01-01")},
 	} {
 		if err := r.PutConsent(bad); err == nil {
 			t.Errorf("consent %+v was accepted", bad)
 		}
+	}
+	until := Consent{Reference: "TNPCB/CTO/2026/0002", Kind: ConsentCTO, ValidFrom: MustParseDate("2026-03-01"), UntilCancelled: true}
+	if err := r.PutConsent(until); err != nil {
+		t.Fatal(err)
+	}
+	if until.LapsedOn(MustParseDate("2040-01-01")) || until.DatePassedOn(MustParseDate("2040-01-01")) {
+		t.Error("a consent valid until cancelled ran out")
 	}
 	if err := r.RemoveConsent("nope"); err == nil {
 		t.Error("removing a consent that does not exist did not fail")

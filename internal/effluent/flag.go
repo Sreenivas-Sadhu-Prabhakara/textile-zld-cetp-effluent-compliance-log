@@ -89,6 +89,10 @@ type Flag struct {
 	// had already run out on the reading date, as far as the operator's own
 	// consent records say.
 	ConsentLapsed bool `json:"consentLapsed"`
+	// ConsentDatePassed is set when the Consent to Operate prints an end date
+	// on or after 27 January 2026 that had gone by on the reading date. The
+	// limit still applies: since that day a consent runs until cancelled.
+	ConsentDatePassed bool `json:"consentDatePassed"`
 	// Rule is the whole finding in one sentence.
 	Rule string `json:"rule"`
 }
@@ -124,8 +128,8 @@ func CheckReading(limits []Limit, consents []Consent, point string, r Reading, o
 			ConsentRef:    l.ConsentRef,
 			Clause:        l.Clause,
 			Confirmed:     l.Confirmed,
-			ConsentLapsed: consentLapsed(consents, l.ConsentRef, on),
 		}
+		f.ConsentLapsed, f.ConsentDatePassed = consentStanding(consents, l.ConsentRef, on)
 		switch {
 		case !l.Confirmed:
 			f.Verdict = VerdictUnconfirmed
@@ -153,13 +157,13 @@ func CheckReading(limits []Limit, consents []Consent, point string, r Reading, o
 	return out
 }
 
-func consentLapsed(consents []Consent, reference string, on Date) bool {
+func consentStanding(consents []Consent, reference string, on Date) (lapsed, datePassed bool) {
 	for _, c := range consents {
 		if c.Reference == reference {
-			return c.LapsedOn(on)
+			return c.LapsedOn(on), c.DatePassedOn(on)
 		}
 	}
-	return false
+	return false, false
 }
 
 // ruleSentence writes the finding out in full. Every branch names the reading;
@@ -185,6 +189,9 @@ func ruleSentence(f Flag) string {
 	lapsed := ""
 	if f.ConsentLapsed {
 		lapsed = " That consent had already run out on this reading date according to your own consent records, so the limit itself may no longer be the one that applies."
+	}
+	if f.ConsentDatePassed {
+		lapsed = " The end date printed on that consent had passed on this reading date. Since 27 January 2026 a Consent to Operate stays valid until cancelled (" + CTORuleSource + "), so this limit still applies until the Board amends or cancels the consent — confirm with the Board."
 	}
 	switch f.Verdict {
 	case VerdictUnconfirmed:

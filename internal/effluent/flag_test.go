@@ -140,16 +140,48 @@ func TestABandIsTwoLimitsAndBothAreReported(t *testing.T) {
 	}
 }
 
+// A printed date that ran out before 27 January 2026 lapsed under the rule then
+// in force.
 func TestALapsedConsentIsSaidSoOnTheFlag(t *testing.T) {
 	limits := []Limit{confirmedLimit(PH, Maximum, "9.00", "TNPCB/CTO/2026/0001", "condition 3(a)")}
-	consents := []Consent{{Reference: "TNPCB/CTO/2026/0001", Kind: ConsentCTO, ValidTo: MustParseDate("2026-11-30")}}
+	consents := []Consent{{Reference: "TNPCB/CTO/2026/0001", Kind: ConsentCTO, ValidTo: MustParseDate("2025-11-30")}}
 	flags := CheckReading(limits, consents, "etp-outlet",
-		Reading{Quantity: PH, Value: MustParseDecimal("7.20")}, MustParseDate("2026-12-01"))
+		Reading{Quantity: PH, Value: MustParseDecimal("7.20")}, MustParseDate("2025-12-01"))
 	if !flags[0].ConsentLapsed {
 		t.Fatal("a reading checked against a lapsed consent is not marked")
 	}
 	if !strings.Contains(flags[0].Rule, "had already run out") {
 		t.Errorf("the finding does not say the consent had run out:\n%s", flags[0].Rule)
+	}
+}
+
+// A printed date on or after 27 January 2026 that has passed is not a lapse:
+// the limit still binds, and the finding says to confirm with the Board.
+func TestAPassedPrintedDateUnderTheNewRuleKeepsTheLimit(t *testing.T) {
+	limits := []Limit{confirmedLimit(PH, Maximum, "9.00", "TNPCB/CTO/2026/0001", "condition 3(a)")}
+	read := func(validTo, on string) Flag {
+		consents := []Consent{{Reference: "TNPCB/CTO/2026/0001", Kind: ConsentCTO, ValidTo: MustParseDate(validTo)}}
+		return CheckReading(limits, consents, "etp-outlet", Reading{Quantity: PH, Value: MustParseDecimal("9.40")}, MustParseDate(on))[0]
+	}
+	// Last day of the old rule.
+	if f := read("2026-01-26", "2026-02-01"); !f.ConsentLapsed || f.ConsentDatePassed {
+		t.Errorf("printed 26 January 2026: lapsed %v, date passed %v", f.ConsentLapsed, f.ConsentDatePassed)
+	}
+	// First day of the new one.
+	f := read("2026-01-27", "2026-02-01")
+	if f.ConsentLapsed || !f.ConsentDatePassed {
+		t.Fatalf("printed 27 January 2026: lapsed %v, date passed %v", f.ConsentLapsed, f.ConsentDatePassed)
+	}
+	if f.Verdict != VerdictExcursion {
+		t.Errorf("the limit stopped binding after the printed date: %s", f.Verdict)
+	}
+	if strings.Contains(f.Rule, "may no longer be the one that applies") || !strings.Contains(f.Rule, "still applies") || !strings.Contains(f.Rule, "G.S.R. 63(E)") {
+		t.Errorf("finding:\n%s", f.Rule)
+	}
+	// A hazardous waste authorisation still lapses.
+	auth := Consent{Reference: "HW/1", Kind: ConsentHazWaste, ValidTo: MustParseDate("2026-06-30")}
+	if !auth.LapsedOn(MustParseDate("2026-07-01")) || auth.DatePassedOn(MustParseDate("2026-07-01")) {
+		t.Error("a hazardous waste authorisation past its term is not lapsed")
 	}
 }
 

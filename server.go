@@ -97,8 +97,11 @@ type consentInfo struct {
 	effluent.Consent
 	KindLabel string `json:"kindLabel"`
 	Lapsed    bool   `json:"lapsed"`
-	DaysLeft  int    `json:"daysLeft"`
-	HasExpiry bool   `json:"hasExpiry"`
+	// DatePassed: a Consent to Operate's printed date, on or after 27 January
+	// 2026, has gone by; its limits still apply until amended or cancelled.
+	DatePassed bool `json:"datePassed"`
+	DaysLeft   int  `json:"daysLeft"`
+	HasExpiry  bool `json:"hasExpiry"`
 }
 
 func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
@@ -113,7 +116,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		ExportColumns:    effluent.ExportColumns,
 		Rules: []ruleInfo{
 			{Name: effluent.RuleWaterAct, Note: "The Act the consent is issued under. The tool names it; it implements none of its figures, because the figures are in the consent."},
-			{Name: effluent.RuleConsent, Note: "Where every limit in this tool comes from. Each one is typed in by the operator with the reference of the document it was read off, and is unverified until confirmed."},
+			{Name: effluent.RuleConsent, Note: "Where every limit in this tool comes from. Each one is typed in by the operator with the reference of the document it was read off, and is unverified until confirmed. Since 27 January 2026 a Consent to Operate stays valid until cancelled (" + effluent.CTORuleSource + "); its limits apply until the Board amends or cancels it."},
 			{Name: effluent.RuleZLD, Note: "Zero liquid discharge conditions are imposed unit by unit. Record them as limits against the relevant monitoring point, with the condition number."},
 			{Name: effluent.RuleHazWaste, Note: "Recorded here only so a limit can cite the authorisation it came from and so a lapsed authorisation is visible. The returns themselves are a different tool."},
 		},
@@ -129,7 +132,7 @@ func (s *Server) handleState(w http.ResponseWriter, r *http.Request) {
 		out.Unconfirmed = append(out.Unconfirmed, register.UnconfirmedLimits()...)
 		out.Entries = len(register.Entries)
 		for _, c := range register.Consents {
-			info := consentInfo{Consent: c, KindLabel: c.KindLabel(), Lapsed: c.LapsedOn(today), HasExpiry: !c.ValidTo.Zero()}
+			info := consentInfo{Consent: c, KindLabel: c.KindLabel(), Lapsed: c.LapsedOn(today), DatePassed: c.DatePassedOn(today), HasExpiry: !c.ValidTo.Zero()}
 			if info.HasExpiry {
 				info.DaysLeft = c.ValidTo.DaysSince(today)
 			}
